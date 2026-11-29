@@ -1209,13 +1209,20 @@ public class PlayerActivity extends Activity {
                 );
         }
         final CaptioningManager captioningManager = (CaptioningManager) getSystemService(Context.CAPTIONING_SERVICE);
-        if (!captioningManager.isEnabled()) {
+        // A subtitle the calling app asked to enable (API "subs.enable") wins over the system
+        // caption settings: the caller made an explicit choice for this playback.
+        final MediaItem.SubtitleConfiguration apiEnabledSub = getApiEnabledSubtitle();
+        if (!captioningManager.isEnabled() && apiEnabledSub == null) {
             trackSelector.setParameters(trackSelector.buildUponParameters()
                     .setIgnoredTextSelectionFlags(C.SELECTION_FLAG_DEFAULT)
             );
         }
         Locale locale = captioningManager.getLocale();
-        if (locale != null) {
+        if (apiEnabledSub != null && apiEnabledSub.language != null) {
+            trackSelector.setParameters(trackSelector.buildUponParameters()
+                    .setPreferredTextLanguage(apiEnabledSub.language)
+            );
+        } else if (locale != null) {
             trackSelector.setParameters(trackSelector.buildUponParameters()
                     .setPreferredTextLanguage(locale.getISO3Language())
             );
@@ -1718,6 +1725,18 @@ public class PlayerActivity extends Activity {
                 if (Objects.equals(id, format.id)) {
                     return trackGroup;
                 }
+            }
+        }
+        return null;
+    }
+
+    private MediaItem.SubtitleConfiguration getApiEnabledSubtitle() {
+        if (!apiAccess) {
+            return null;
+        }
+        for (MediaItem.SubtitleConfiguration subtitle : apiSubs) {
+            if ((subtitle.selectionFlags & C.SELECTION_FLAG_DEFAULT) != 0) {
+                return subtitle;
             }
         }
         return null;
