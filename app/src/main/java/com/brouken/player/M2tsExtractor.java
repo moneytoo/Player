@@ -6,9 +6,6 @@ import android.util.SparseArray;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
-import androidx.media3.common.MimeTypes;
-import androidx.media3.common.ParserException;
-import androidx.media3.common.util.ParsableByteArray;
 import androidx.media3.common.util.TimestampAdjuster;
 import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.extractor.Extractor;
@@ -21,9 +18,7 @@ import androidx.media3.extractor.SeekPoint;
 import androidx.media3.extractor.TrackOutput;
 import androidx.media3.extractor.text.DefaultSubtitleParserFactory;
 import androidx.media3.extractor.text.SubtitleParser;
-import androidx.media3.extractor.ts.Ac3Reader;
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory;
-import androidx.media3.extractor.ts.ElementaryStreamReader;
 import androidx.media3.extractor.ts.PesReader;
 import androidx.media3.extractor.ts.TsExtractor;
 import androidx.media3.extractor.ts.TsPayloadReader;
@@ -167,7 +162,7 @@ final class M2tsExtractor implements Extractor {
 
     /**
      * Adds support for Blu-ray (HDMV) audio stream types, which differ from the ones used in regular
-     * transport streams. TrueHD isn't supported by the TS readers, so its embedded AC-3 core is used.
+     * transport streams.
      */
     private static final class HdmvTsPayloadReaderFactory implements TsPayloadReader.Factory {
 
@@ -198,8 +193,7 @@ final class M2tsExtractor implements Extractor {
                 case STREAM_TYPE_LPCM:
                     return new PesReader(new BdLpcmReader(esInfo.language, esInfo.getRoleFlags()));
                 case STREAM_TYPE_TRUEHD:
-                    return new PesReader(new Ac3CoreReader(
-                            new Ac3Reader(esInfo.language, esInfo.getRoleFlags(), MimeTypes.VIDEO_MP2T)));
+                    return new PesReader(new BdTrueHdReader(esInfo.language, esInfo.getRoleFlags()));
                 case STREAM_TYPE_E_AC3:
                 case STREAM_TYPE_SECONDARY_E_AC3:
                     return new PesReader(new BdEac3Reader(esInfo.language, esInfo.getRoleFlags()));
@@ -210,77 +204,6 @@ final class M2tsExtractor implements Extractor {
                 default:
                     return defaultFactory.createPayloadReader(streamType, esInfo);
             }
-        }
-    }
-
-    /**
-     * Blu-ray TrueHD streams interleave PES packets containing TrueHD access units with PES packets
-     * containing AC-3 frames. Only the latter are passed on to the wrapped {@link Ac3Reader}.
-     */
-    private static final class Ac3CoreReader implements ElementaryStreamReader {
-
-        // First byte of the AC-3 sync word. TrueHD access units can't start with it, as that would
-        // imply an access unit length far beyond the maximum.
-        private static final int AC3_SYNC_BYTE = 0x0B;
-
-        private final Ac3Reader ac3Reader;
-        private boolean isPacketStart;
-        private boolean isAc3Packet;
-        private long pesTimeUs;
-        private @TsPayloadReader.Flags int flags;
-
-        Ac3CoreReader(Ac3Reader ac3Reader) {
-            this.ac3Reader = ac3Reader;
-        }
-
-        @Override
-        public void seek() {
-            ac3Reader.seek();
-        }
-
-        @Override
-        public void createTracks(@NonNull ExtractorOutput extractorOutput, @NonNull PesReader.TrackIdGenerator idGenerator) {
-            ac3Reader.createTracks(extractorOutput, idGenerator);
-        }
-
-        @Override
-        public void packetStarted(long pesTimeUs, @TsPayloadReader.Flags int flags) {
-            this.pesTimeUs = pesTimeUs;
-            this.flags = flags;
-            isPacketStart = true;
-            isAc3Packet = false;
-        }
-
-        @Override
-        public void consume(@NonNull ParsableByteArray data) throws ParserException {
-            if (isPacketStart) {
-                if (data.bytesLeft() == 0) {
-                    return;
-                }
-                isPacketStart = false;
-                isAc3Packet = data.peekUnsignedByte() == AC3_SYNC_BYTE;
-                if (isAc3Packet) {
-                    ac3Reader.packetStarted(pesTimeUs, flags);
-                }
-            }
-
-            if (isAc3Packet) {
-                ac3Reader.consume(data);
-            } else {
-                data.skipBytes(data.bytesLeft());
-            }
-        }
-
-        @Override
-        public void packetFinished() {
-            if (isAc3Packet) {
-                ac3Reader.packetFinished();
-            }
-        }
-
-        @Override
-        public void endOfInputReached() {
-            ac3Reader.endOfInputReached();
         }
     }
 
