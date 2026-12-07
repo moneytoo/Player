@@ -171,6 +171,7 @@ final class M2tsExtractor implements Extractor {
      */
     private static final class HdmvTsPayloadReaderFactory implements TsPayloadReader.Factory {
 
+        private static final int STREAM_TYPE_LPCM = 0x80;
         private static final int STREAM_TYPE_TRUEHD = 0x83;
         private static final int STREAM_TYPE_E_AC3 = 0x84;
         private static final int STREAM_TYPE_DTS_HD_HRA = 0x85;
@@ -194,6 +195,8 @@ final class M2tsExtractor implements Extractor {
         @Override
         public TsPayloadReader createPayloadReader(int streamType, @NonNull TsPayloadReader.EsInfo esInfo) {
             switch (streamType) {
+                case STREAM_TYPE_LPCM:
+                    return new PesReader(new BdLpcmReader(esInfo.language, esInfo.getRoleFlags()));
                 case STREAM_TYPE_TRUEHD:
                     return new PesReader(new Ac3CoreReader(
                             new Ac3Reader(esInfo.language, esInfo.getRoleFlags(), MimeTypes.VIDEO_MP2T)));
