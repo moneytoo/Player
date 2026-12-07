@@ -1,9 +1,15 @@
 package com.brouken.player;
 
 import android.net.Uri;
+import android.util.SparseArray;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.media3.common.C;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.ParserException;
+import androidx.media3.common.util.ParsableByteArray;
+import androidx.media3.common.util.TimestampAdjuster;
 import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.extractor.Extractor;
 import androidx.media3.extractor.ExtractorInput;
@@ -13,10 +19,17 @@ import androidx.media3.extractor.PositionHolder;
 import androidx.media3.extractor.SeekMap;
 import androidx.media3.extractor.SeekPoint;
 import androidx.media3.extractor.TrackOutput;
+import androidx.media3.extractor.text.DefaultSubtitleParserFactory;
 import androidx.media3.extractor.text.SubtitleParser;
+import androidx.media3.extractor.ts.Ac3Reader;
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory;
+import androidx.media3.extractor.ts.ElementaryStreamReader;
+import androidx.media3.extractor.ts.PesReader;
 import androidx.media3.extractor.ts.TsExtractor;
+import androidx.media3.extractor.ts.TsPayloadReader;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -94,9 +107,17 @@ final class M2tsExtractor implements Extractor {
     static final class Factory implements ExtractorsFactory {
 
         private final DefaultExtractorsFactory defaultExtractorsFactory;
+        private final @DefaultTsPayloadReaderFactory.Flags int tsFlags;
+        private final int tsTimestampSearchBytes;
+        private SubtitleParser.Factory subtitleParserFactory = new DefaultSubtitleParserFactory();
+        private boolean textTrackTranscodingEnabled = true;
 
-        Factory(DefaultExtractorsFactory defaultExtractorsFactory) {
-            this.defaultExtractorsFactory = defaultExtractorsFactory;
+        Factory(@DefaultTsPayloadReaderFactory.Flags int tsFlags, int tsTimestampSearchBytes) {
+            this.tsFlags = tsFlags;
+            this.tsTimestampSearchBytes = tsTimestampSearchBytes;
+            defaultExtractorsFactory = new DefaultExtractorsFactory()
+                    .setTsExtractorFlags(tsFlags)
+                    .setTsExtractorTimestampSearchBytes(tsTimestampSearchBytes);
         }
 
         @NonNull
@@ -115,6 +136,7 @@ final class M2tsExtractor implements Extractor {
         @Override
         @SuppressWarnings("deprecation")
         public ExtractorsFactory experimentalSetTextTrackTranscodingEnabled(boolean textTrackTranscodingEnabled) {
+            this.textTrackTranscodingEnabled = textTrackTranscodingEnabled;
             defaultExtractorsFactory.experimentalSetTextTrackTranscodingEnabled(textTrackTranscodingEnabled);
             return this;
         }
@@ -122,26 +144,140 @@ final class M2tsExtractor implements Extractor {
         @NonNull
         @Override
         public ExtractorsFactory setSubtitleParserFactory(@NonNull SubtitleParser.Factory subtitleParserFactory) {
+            this.subtitleParserFactory = subtitleParserFactory;
             defaultExtractorsFactory.setSubtitleParserFactory(subtitleParserFactory);
             return this;
         }
 
         private Extractor[] prependM2tsExtractor(Extractor[] extractors) {
-            TsExtractor tsExtractor = null;
-            for (Extractor extractor : defaultExtractorsFactory.createExtractors()) {
-                if (extractor instanceof TsExtractor) {
-                    tsExtractor = (TsExtractor) extractor;
-                    break;
-                }
-            }
-            if (tsExtractor == null) {
-                return extractors;
-            }
+            TsExtractor tsExtractor = new TsExtractor(
+                    TsExtractor.MODE_SINGLE_PMT,
+                    textTrackTranscodingEnabled ? 0 : TsExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA,
+                    subtitleParserFactory,
+                    new TimestampAdjuster(0),
+                    new HdmvTsPayloadReaderFactory(new DefaultTsPayloadReaderFactory(tsFlags, Collections.emptyList())),
+                    tsTimestampSearchBytes);
 
             Extractor[] result = new Extractor[extractors.length + 1];
             result[0] = new M2tsExtractor(tsExtractor);
             System.arraycopy(extractors, 0, result, 1, extractors.length);
             return result;
+        }
+    }
+
+    /**
+     * Adds support for Blu-ray (HDMV) audio stream types, which differ from the ones used in regular
+     * transport streams. TrueHD isn't supported by the TS readers, so its embedded AC-3 core is used.
+     */
+    private static final class HdmvTsPayloadReaderFactory implements TsPayloadReader.Factory {
+
+        private static final int STREAM_TYPE_TRUEHD = 0x83;
+        private static final int STREAM_TYPE_E_AC3 = 0x84;
+        private static final int STREAM_TYPE_DTS_HD_HRA = 0x85;
+        private static final int STREAM_TYPE_DTS_HD_MA = 0x86;
+        private static final int STREAM_TYPE_SECONDARY_E_AC3 = 0xA1;
+        private static final int STREAM_TYPE_SECONDARY_DTS_HD = 0xA2;
+
+        private final DefaultTsPayloadReaderFactory defaultFactory;
+
+        HdmvTsPayloadReaderFactory(DefaultTsPayloadReaderFactory defaultFactory) {
+            this.defaultFactory = defaultFactory;
+        }
+
+        @NonNull
+        @Override
+        public SparseArray<TsPayloadReader> createInitialPayloadReaders() {
+            return defaultFactory.createInitialPayloadReaders();
+        }
+
+        @Nullable
+        @Override
+        public TsPayloadReader createPayloadReader(int streamType, @NonNull TsPayloadReader.EsInfo esInfo) {
+            switch (streamType) {
+                case STREAM_TYPE_TRUEHD:
+                    return new PesReader(new Ac3CoreReader(
+                            new Ac3Reader(esInfo.language, esInfo.getRoleFlags(), MimeTypes.VIDEO_MP2T)));
+                case STREAM_TYPE_E_AC3:
+                case STREAM_TYPE_SECONDARY_E_AC3:
+                    return defaultFactory.createPayloadReader(TsExtractor.TS_STREAM_TYPE_E_AC3, esInfo);
+                case STREAM_TYPE_DTS_HD_HRA:
+                case STREAM_TYPE_DTS_HD_MA:
+                case STREAM_TYPE_SECONDARY_DTS_HD:
+                    return defaultFactory.createPayloadReader(TsExtractor.TS_STREAM_TYPE_DTS_HD, esInfo);
+                default:
+                    return defaultFactory.createPayloadReader(streamType, esInfo);
+            }
+        }
+    }
+
+    /**
+     * Blu-ray TrueHD streams interleave PES packets containing TrueHD access units with PES packets
+     * containing AC-3 frames. Only the latter are passed on to the wrapped {@link Ac3Reader}.
+     */
+    private static final class Ac3CoreReader implements ElementaryStreamReader {
+
+        // First byte of the AC-3 sync word. TrueHD access units can't start with it, as that would
+        // imply an access unit length far beyond the maximum.
+        private static final int AC3_SYNC_BYTE = 0x0B;
+
+        private final Ac3Reader ac3Reader;
+        private boolean isPacketStart;
+        private boolean isAc3Packet;
+        private long pesTimeUs;
+        private @TsPayloadReader.Flags int flags;
+
+        Ac3CoreReader(Ac3Reader ac3Reader) {
+            this.ac3Reader = ac3Reader;
+        }
+
+        @Override
+        public void seek() {
+            ac3Reader.seek();
+        }
+
+        @Override
+        public void createTracks(@NonNull ExtractorOutput extractorOutput, @NonNull PesReader.TrackIdGenerator idGenerator) {
+            ac3Reader.createTracks(extractorOutput, idGenerator);
+        }
+
+        @Override
+        public void packetStarted(long pesTimeUs, @TsPayloadReader.Flags int flags) {
+            this.pesTimeUs = pesTimeUs;
+            this.flags = flags;
+            isPacketStart = true;
+            isAc3Packet = false;
+        }
+
+        @Override
+        public void consume(@NonNull ParsableByteArray data) throws ParserException {
+            if (isPacketStart) {
+                if (data.bytesLeft() == 0) {
+                    return;
+                }
+                isPacketStart = false;
+                isAc3Packet = data.peekUnsignedByte() == AC3_SYNC_BYTE;
+                if (isAc3Packet) {
+                    ac3Reader.packetStarted(pesTimeUs, flags);
+                }
+            }
+
+            if (isAc3Packet) {
+                ac3Reader.consume(data);
+            } else {
+                data.skipBytes(data.bytesLeft());
+            }
+        }
+
+        @Override
+        public void packetFinished() {
+            if (isAc3Packet) {
+                ac3Reader.packetFinished();
+            }
+        }
+
+        @Override
+        public void endOfInputReached() {
+            ac3Reader.endOfInputReached();
         }
     }
 
