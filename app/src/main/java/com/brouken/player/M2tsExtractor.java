@@ -202,7 +202,7 @@ final class M2tsExtractor implements Extractor {
                             new Ac3Reader(esInfo.language, esInfo.getRoleFlags(), MimeTypes.VIDEO_MP2T)));
                 case STREAM_TYPE_E_AC3:
                 case STREAM_TYPE_SECONDARY_E_AC3:
-                    return defaultFactory.createPayloadReader(TsExtractor.TS_STREAM_TYPE_E_AC3, esInfo);
+                    return new PesReader(new BdEac3Reader(esInfo.language, esInfo.getRoleFlags()));
                 case STREAM_TYPE_DTS_HD_HRA:
                 case STREAM_TYPE_DTS_HD_MA:
                 case STREAM_TYPE_SECONDARY_DTS_HD:
