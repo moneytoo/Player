@@ -73,7 +73,7 @@ class Utils {
 
     public static final String FEATURE_FIRE_TV = "amazon.hardware.fire_tv";
 
-    public static final String[] supportedExtensionsVideo = new String[] { "3gp", "m4v", "mkv", "mov", "mp4", "ts", "webm" };
+    public static final String[] supportedExtensionsVideo = new String[] { "3gp", "m2ts", "m4v", "mkv", "mov", "mp4", "mts", "ts", "webm" };
     public static final String[] supportedExtensionsSubtitle = new String[] { "srt", "ssa", "ass", "vtt", "ttml", "dfxp", "xml" };
 
     public static final String[] supportedMimeTypesVideo = new String[] {
@@ -82,7 +82,7 @@ class Utils {
             MimeTypes.VIDEO_MP4, // .mp4, .m4v
             MimeTypes.VIDEO_WEBM, // .webm
             "video/quicktime", // .mov
-            "video/mp2ts", // .ts, but also incompatible .m2ts
+            "video/mp2ts", // .ts, .m2ts, .mts
             MimeTypes.VIDEO_H263, // .3gp
             // For remote storages:
             "video/x-m4v", // .m4v
