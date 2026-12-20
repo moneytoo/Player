@@ -563,6 +563,13 @@ public class PlayerActivity extends Activity {
             e.printStackTrace();
         }
 
+        final View minimalControls = controlView.findViewById(R.id.exo_minimal_controls);
+        controlView.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> v.post(() -> {
+            if (titleView.getVisibility() != View.GONE) {
+                titleView.setVisibility(minimalControls.getVisibility() == View.VISIBLE ? View.INVISIBLE : View.VISIBLE);
+            }
+        }));
+
         findViewById(R.id.delete).setOnClickListener(view -> askDeleteMedia());
 
         findViewById(R.id.next).setOnClickListener(view -> {
