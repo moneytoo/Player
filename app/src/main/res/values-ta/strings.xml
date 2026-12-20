@@ -29,8 +29,6 @@
     <string name="pref_repeat_toggle_summary">காலவரையின்றி லூப் வீடியோவை அனுமதிக்க கூடுதல் கட்டுப்பாடு (பயன்பாட்டை மறுதொடக்கம் தேவை)</string>
     <string name="pref_framerate_matching_on">வீடியோ பிரேம் வீதத்துடன் பொருந்த காட்சி புதுப்பிப்பு வீதத்தை மாற்றவும்</string>
     <string name="video_resize_crop">பயிர்</string>
-    <string name="pref_map_dv7_on">எச்.டி.ஆர் காட்சிகளில் டால்பி பார்வை சுயவிவரம் 7 உள்ளடக்கத்தை இயக்கவும்</string>
-    <string name="pref_map_dv7_off">டால்பி பார்வை கொண்ட UHD ப்ளூ-ரே உள்ளடக்கத்தை விளையாடுங்கள்</string>
     <string name="pref_dangerous_warning">இந்த பிரிவில் விருப்பங்களை மாற்றுவது பொதுவாக இணக்கமான உள்ளடக்கத்தின் பின்னணியை உடைக்கக்கூடும்</string>
     <string name="pref_dangerous_header">ஆபத்தானது</string>
     <string name="pref_shortcuts_header">குறுக்குவழிகள்</string>
@@ -46,7 +44,6 @@
     <string name="pref_subtitle_style_bold_on">தைரியமான தட்டச்சுப்பொறியை வழக்கமானதாகப் பயன்படுத்தவும்</string>
     <string name="pref_subtitle_style_embedded_off">உட்பொதிக்கப்பட்ட வசன பாணிகளைப் பயன்படுத்த வேண்டாம்</string>
     <string name="pref_subtitle_style_bold_off">இயல்புநிலை வழக்கமான தட்டச்சு பயன்படுத்தவும்</string>
-    <string name="pref_map_dv7">டால்பி பார்வை சுயவிவரம் 7 குறைவானது</string>
     <string name="mediastore_empty">வீடியோ கோப்புகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="video_orientation_system">சாதன நோக்குநிலை</string>
     <string name="pref_auto_pip">ஆட்டோ பிக்சர்-இன்-பிக்சர்</string>

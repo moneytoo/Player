@@ -24,8 +24,6 @@
     <string name="pref_skip_silence_on">ऑडियो स्ट्रीम पर मौन के साथ वाले भागों को छोड़ें</string>
     <string name="pref_skip_silence_off">कंटेंट को वैसे ही चलाएं जैसे वह है</string>
     <string name="pref_repeat_toggle">रिपीट टॉगल करें</string>
-    <string name="pref_map_dv7">डॉल्बी विजन प्रोफाइल 7 फ़ॉलबैक</string>
-    <string name="pref_map_dv7_off">डॉल्बी विजन युक्त यूएचडी ब्लू-रे कंटेंट वैसे ही चलाएं</string>
     <string name="shortcut_videos">वीडियो</string>
     <string name="button_open">खोलें</string>
     <string name="button_crop">आकार बदलें</string>
@@ -46,7 +44,6 @@
     <string name="pref_framerate_matching_on">वीडियो फ्रेम दर से मेल खाने के लिए डिस्प्ले रिफ्रेश रेट स्विच करें</string>
     <string name="pref_tunneling">टनलड प्लेबैक</string>
     <string name="pref_repeat_toggle_summary">अनिश्चित काल तक वीडियो लूप की अनुमति देने के लिए अतिरिक्त नियंत्रण (ऐप पुनरारंभ की आवश्यकता है)</string>
-    <string name="pref_map_dv7_on">एचडीआर डिस्प्ले पर डॉल्बी विजन प्रोफाइल 7 सामग्री चलाएं</string>
     <string name="mediastore_empty">कोई इंडेक्स हुई वीडियो फ़ाइल नहीं मिली। दिए गए स्टोरेज में वीडियो फ़ाइलों तक पहुंचने के लिए, सिस्टम सेटिंग्स में स्वचालित मीडिया स्कैनिंग सक्षम करें।</string>
     <string name="pref_captioning_preferences">कैप्शनिंग प्राथमिकताएँ</string>
     <string name="pref_language_track_default">डिफ़ॉल्ट</string>

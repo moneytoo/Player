@@ -89,13 +89,6 @@
             app:summary="@string/pref_tunneling_summary"
             app:title="@string/pref_tunneling" />
 
-        <SwitchPreferenceCompat
-            app:key="mapDV7ToHevc"
-            app:defaultValue="false"
-            app:summaryOn="@string/pref_map_dv7_on"
-            app:summaryOff="@string/pref_map_dv7_off"
-            app:title="@string/pref_map_dv7" />
-
     </PreferenceCategory>
 
 </PreferenceScreen>

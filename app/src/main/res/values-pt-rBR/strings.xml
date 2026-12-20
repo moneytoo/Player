@@ -46,9 +46,6 @@
     <string name="pref_language_audio">Faixa de áudio padrão</string>
     <string name="pref_language_track_device">Idiomas do dispositivo</string>
     <string name="pref_language_track_default">Padrão</string>
-    <string name="pref_map_dv7">Dolby Vision profile 7 (alternativo)</string>
-    <string name="pref_map_dv7_on">Reproduzir conteúdo \"Dolby Vision profile 7\" em telas HDR</string>
-    <string name="pref_map_dv7_off">Reproduzir conteúdo \"Blu-ray UHD\" contendo \"Dolby Vision\" como está</string>
     <string name="pref_dangerous_warning">Alternar opções nesta categoria pode interromper a reprodução de conteúdo normalmente compatível</string>
     <string name="pref_subtitle_header">Legenda</string>
     <string name="pref_subtitle_style_embedded">Estilos embutidos</string>

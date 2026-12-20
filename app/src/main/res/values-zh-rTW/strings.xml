@@ -28,9 +28,6 @@
     <string name="pref_skip_silence_off">播放所有內容</string>
     <string name="pref_repeat_toggle">重複播放控制項</string>
     <string name="pref_repeat_toggle_summary">啟用額外的循環播放控制項 (須重新啟動應用程式)</string>
-    <string name="pref_map_dv7">Dolby Vision profile 7 配置</string>
-    <string name="pref_map_dv7_on">在 HDR 顯示器播放 Dolby Vision profile 7 內容</string>
-    <string name="pref_map_dv7_off">播放包含 Dolby Vision 的超高畫質藍光內容</string>
     <string name="shortcut_videos">影片</string>
     <string name="button_open">開啟</string>
     <string name="button_crop">調整大小</string>

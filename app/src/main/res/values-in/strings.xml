@@ -43,11 +43,8 @@
     <string name="pref_dangerous_warning">Mengganti opsi dalam kategori ini dapat merusak pemutaran konten yang biasanya kompatibel</string>
     <string name="pref_captioning_preferences">Preferensi teks</string>
     <string name="button_rotate">Putar</string>
-    <string name="pref_map_dv7_on">Putar konten profil Dolby Vision 7 pada layar HDR</string>
-    <string name="pref_map_dv7">Profil Dolby Vision 7 fallback</string>
     <string name="pref_dangerous_header">Berbahaya ⚠️</string>
     <string name="button_pip">Gambar dalam gambar</string>
-    <string name="pref_map_dv7_off">Putar konten Blu-ray UHD yang mengandung Dolby Vision sebagaimana adanya</string>
     <string name="pref_decoder_priority">Prioritas dekoder</string>
     <string name="pref_decoder_priority_prefer_device">Pilih dekoder perangkat (default)</string>
 </resources>

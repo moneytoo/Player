@@ -42,13 +42,10 @@
     <string name="pref_decoder_priority_only_device">Décodeurs d\'appareils uniquement</string>
     <string name="pref_decoder_priority_prefer_device">Préférer les décodeurs de l’appareil (par défaut)</string>
     <string name="video_orientation_system">Orientation de l’appareil</string>
-    <string name="pref_map_dv7">Profil Dolby Vision 7 de secours</string>
-    <string name="pref_map_dv7_on">Lire du contenu Dolby Vision profile 7 sur des écrans HDR</string>
     <string name="pref_dangerous_header">Dangereux ⚠️</string>
     <string name="pref_dangerous_warning">Le changement d\'option dans cette catégorie peut interrompre la lecture d\'un contenu normalement compatible</string>
     <string name="pref_language_audio">Piste audio par défaut</string>
     <string name="pref_language_track_device">Langues de l\'appareil</string>
-    <string name="pref_map_dv7_off">Lire du contenu Blu-ray UHD contenant Dolby Vision tel quel</string>
     <string name="pref_language_track_default">Par défaut</string>
     <string name="pref_subtitle_style_embedded">Styles embarqués</string>
     <string name="pref_subtitle_style_embedded_on">Appliquer des styles de sous-titres intégrés</string>

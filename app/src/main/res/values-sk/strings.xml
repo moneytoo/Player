@@ -43,7 +43,6 @@
     <string name="pref_decoder_priority_prefer_device">Preferovať dekodéry zariadenia (predvolené)</string>
     <string name="pref_subtitle_style_embedded_on">Použiť vložené štýly titulkov</string>
     <string name="pref_subtitle_style_bold_off">Použiť predvolený bežný typ písma</string>
-    <string name="pref_map_dv7">Záložná kompatibilita s Dolby Vision profile 7</string>
     <string name="pref_subtitle_style_bold_on">Použiť tučné písmo ako bežný typ</string>
     <string name="pref_framerate_matching_off">Nemeniť obnovovaciu frekvenciu displeja</string>
     <string name="pref_auto_pip_off">Neprepínať automaticky na režim obrazu v obraze</string>
@@ -51,8 +50,6 @@
     <string name="pref_auto_pip_on">Prepnúť do režimu obrazu v obraze pri opustení aplikácie</string>
     <string name="pref_skip_silence_on">Preskakovať časti s tichom vo zvukovej stope</string>
     <string name="pref_framerate_matching_on">Prepínať obnovovaciu frekvenciu displeja podľa snímkovej frekvencie videa</string>
-    <string name="pref_map_dv7_on">Prehrávať obsah s Dolby Vision 7 profilom na HDR displejoch</string>
-    <string name="pref_map_dv7_off">Prehrávať UHD Blu-ray obsah obsahujúci Dolby Vision tak, ako je</string>
     <string name="pref_repeat_toggle_summary">Extra tlačidlo umožňujúce prehrávanie videa v slučke donekonečna (vyžaduje reštart aplikácie)</string>
     <string name="pref_dangerous_warning">Menenie možností v tejto kategórii môže rozbiť prehrávania bežne kompatibilného obsahu</string>
     <string name="pref_tunneling_summary">Tunelovanie poskytuje lepšiu podporu 4K/HDR obsahu, ale nemusí fungovať na všetkých zariadeniach</string>

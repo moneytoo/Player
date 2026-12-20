@@ -14,9 +14,6 @@
     <string name="pref_skip_silence_off">ਕੰਟੈਂਟ ਨੂੰ ਜਿਵੇਂ ਹੈ, ਚਲਾਓ</string>
     <string name="pref_repeat_toggle">ਰਿਪੀਟ ਟੌਗਲ</string>
     <string name="pref_repeat_toggle_summary">ਅਣਮਿੱਥੇ ਸਮੇਂ ਲਈ ਵੀਡੀਓ ਲੂਪ ਦੀ ਆਗਿਆ ਦੇਣ ਲਈ ਵਾਧੂ ਨਿਯੰਤਰਣ (ਐਪ ਰੀਸਟਾਰਟ ਦੀ ਲੋੜ ਹੈ)</string>
-    <string name="pref_map_dv7">ਡੌਲਬੀ ਵਿਜ਼ਨ ਪ੍ਰੋਫਾਈਲ 7 ਫਾਲਬੈਕ</string>
-    <string name="pref_map_dv7_on">HDR ਡਿਸਪਲੇ \'ਤੇ ਡੌਲਬੀ ਵਿਜ਼ਨ ਪ੍ਰੋਫਾਈਲ 7 ਸਮੱਗਰੀ ਚਲਾਓ</string>
-    <string name="pref_map_dv7_off">ਡੌਲਬੀ ਵਿਜ਼ਨ ਵਾਲੇ UHD ਬਲੂ-ਰੇ ਕੰਟੈਂਟ ਨੂੰ ਉਵੇਂ ਚਲਾਓ</string>
     <string name="shortcut_videos">ਵੀਡੀਓ</string>
     <string name="button_open">ਖੋਲ੍ਹੋ</string>
     <string name="button_crop">ਆਕਾਰ ਬਦਲੋ</string>

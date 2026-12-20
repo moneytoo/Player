@@ -28,9 +28,6 @@
     <string name="pref_skip_silence_off">Відтворювати контент як є</string>
     <string name="pref_repeat_toggle">Переключення повтору</string>
     <string name="pref_repeat_toggle_summary">Додатковий контроль, що дозволяє необмежений цикл відео (потрібно перезапустити додаток)</string>
-    <string name="pref_map_dv7">Резервний варіант Dolby Vision profile 7</string>
-    <string name="pref_map_dv7_on">Відтворення контенту Dolby Vision profile 7 на дисплеях HDR</string>
-    <string name="pref_map_dv7_off">Відтворення вмісту UHD Blu-ray, що містить Dolby Vision, як є</string>
     <string name="shortcut_videos">Відео</string>
     <string name="button_open">Відкрити</string>
     <string name="button_crop">Змінити розмір</string>

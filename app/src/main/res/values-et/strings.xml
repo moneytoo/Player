@@ -35,9 +35,6 @@
     <string name="pref_skip_silence_off">Esita sisu sellisena nagu ta on loodud</string>
     <string name="pref_repeat_toggle">Lülita kordus sisse/välja</string>
     <string name="pref_repeat_toggle_summary">Lisavalik, mis võimaldab videot lõputult korrata (eeldab rakenduse taaskäivitamist)</string>
-    <string name="pref_map_dv7">Varuvariant Dolby Visioni 7. profiili jaoks</string>
-    <string name="pref_map_dv7_on">Esita Dolby Visioni 7. profiili sisu HDR ekraanidel</string>
-    <string name="pref_map_dv7_off">Esita UHD Blu-ray sisu koos Dolby Visioniga nii, nagu ta on loodud</string>
     <string name="mediastore_empty">Videofaile ei leidu</string>
     <string name="pref_dangerous_header">Ohtklik ⚠️</string>
     <string name="pref_shortcuts_header">Kiirvalikud</string>

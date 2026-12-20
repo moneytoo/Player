@@ -30,9 +30,6 @@
     <string name="pref_framerate_matching_on">Dopasuj częstotliwość odświeżania obrazu do liczby klatek</string>
     <string name="pref_framerate_matching">Automatyczne dopasowanie liczby klatek</string>
     <string name="pref_decoder_priority">Kolejność dekodowania</string>
-    <string name="pref_map_dv7">Awaryjny profil Dolby Vision 7</string>
-    <string name="pref_map_dv7_on">Odtwórz zawartość Dolby Vision profile 7 na ekranach HDR</string>
-    <string name="pref_map_dv7_off">Odtwórz bezpośrednio zawartość UHD Blu-ray z Dolby Vision</string>
     <string name="pref_dangerous_header">Niebezpieczne ⚠️</string>
     <string name="pref_decoder_priority_only_device">Tylko sprzętowe dekodery</string>
     <string name="pref_dangerous_warning">Przełączanie opcji w tej kategorii może przerwać odtwarzanie normalnie zgodnej zawartości</string>

@@ -41,9 +41,6 @@
     <string name="pref_general_header">全般</string>
     <string name="pref_decoder_priority">優先するデコーダー</string>
     <string name="video_orientation_system">端末の向き</string>
-    <string name="pref_map_dv7">Dolby Vision profile 7の縮退運用</string>
-    <string name="pref_map_dv7_on">Dolby Vision profile 7のコンテンツをHDRディスプレイで再生する</string>
-    <string name="pref_map_dv7_off">Dolby Visionを含むUHD Blu-rayコンテンツをそのまま再生する</string>
     <string name="pref_dangerous_header">危険 ⚠️</string>
     <string name="pref_language_audio">デフォルトの音声トラック</string>
     <string name="pref_language_track_default">メディアファイルのデフォルト</string>
