@@ -17,6 +17,8 @@ import androidx.core.view.GestureDetectorCompat;
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.SeekParameters;
 import androidx.media3.ui.AspectRatioFrameLayout;
+import androidx.media3.ui.DefaultTimeBar;
+import androidx.media3.ui.PlayerControlView;
 import androidx.media3.ui.PlayerView;
 
 import java.util.Collections;
@@ -67,7 +69,8 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     private BrightnessControl brightnessControl;
 
     private final TextView exoErrorMessage;
-    private final View exoProgress;
+    private final DefaultTimeBar exoProgress;
+    private final PlayerControlView exoController;
 
     public CustomPlayerView(Context context) {
         this(context, null);
@@ -85,6 +88,7 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
 
         exoErrorMessage = findViewById(R.id.exo_error_message);
         exoProgress = findViewById(R.id.exo_progress);
+        exoController = findViewById(R.id.exo_controller);
 
         mScaleDetector = new ScaleGestureDetector(context, this);
 
@@ -144,7 +148,8 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
 
                     if (seekProgress) {
                         seekProgress = false;
-                        hideControllerImmediately();
+                        exoController.hideImmediately();
+                        exoController.setVisibility(GONE);
                     }
                     break;
                 }
@@ -229,7 +234,7 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
 
                     if (!isControllerFullyVisible()) {
                         seekProgress = true;
-                        showProgress();
+                        showProgressOnly();
                     }
                 }
 
@@ -367,6 +372,17 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             showController();
         }
         restoreSurfaceView();
+    }
+
+    private void showProgressOnly() {
+        if (!exoController.isVisible()) {
+            final float translationY = getResources().getDimension(R.dimen.exo_styled_bottom_bar_height)
+                    - getResources().getDimension(R.dimen.exo_styled_progress_bar_height);
+            exoProgress.hideScrubber(false);
+            exoProgress.setTranslationY(translationY);
+            findViewById(R.id.exo_bottom_bar).setTranslationY(translationY);
+            exoController.setVisibility(VISIBLE);
+        }
     }
 
     private void restoreSurfaceView() {
