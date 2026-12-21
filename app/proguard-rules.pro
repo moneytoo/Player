@@ -33,4 +33,6 @@
 # PlayerActivity
 -keepclassmembers class androidx.media3.ui.PlayerControlView {
     private androidx.media3.ui.TrackNameProvider trackNameProvider;
+    private android.widget.PopupWindow settingsWindow;
+    private androidx.media3.ui.PlayerControlView$ComponentListener componentListener;
 }

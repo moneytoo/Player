@@ -53,6 +53,7 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -559,6 +560,37 @@ public class PlayerActivity extends Activity {
             final Field field = PlayerControlView.class.getDeclaredField("trackNameProvider");
             field.setAccessible(true);
             field.set(controlView, customDefaultTrackNameProvider);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            e.printStackTrace();
+        }
+
+        try {
+            final Field windowField = PlayerControlView.class.getDeclaredField("settingsWindow");
+            final Field listenerField = PlayerControlView.class.getDeclaredField("componentListener");
+            windowField.setAccessible(true);
+            listenerField.setAccessible(true);
+            final View bottomBar = controlView.findViewById(R.id.exo_bottom_bar);
+            final int margin = getResources().getDimensionPixelSize(R.dimen.exo_settings_offset);
+            final PopupWindow settingsWindow = new PopupWindow(((PopupWindow) windowField.get(controlView)).getContentView(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true) {
+                @Override
+                public void showAsDropDown(View anchor, int xoff, int yoff) {
+                    limitHeight();
+                    super.showAsDropDown(bottomBar, bottomBar.getWidth() - getWidth() - margin, -bottomBar.getHeight() - getHeight() - margin / 2);
+                }
+
+                @Override
+                public void update(View anchor, int xoff, int yoff, int width, int height) {
+                    limitHeight();
+                    super.update(bottomBar, bottomBar.getWidth() - getWidth() - margin, -bottomBar.getHeight() - getHeight() - margin / 2, width, height);
+                }
+
+                private void limitHeight() {
+                    setHeight(Math.max(0, Math.min(getHeight(), bottomBar.getTop() - titleView.getBottom() - margin)));
+                }
+            };
+            settingsWindow.setOnDismissListener((PopupWindow.OnDismissListener) listenerField.get(controlView));
+            windowField.set(controlView, settingsWindow);
         } catch (NoSuchFieldException | IllegalAccessException e) {
             e.printStackTrace();
         }
