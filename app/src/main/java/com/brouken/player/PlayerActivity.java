@@ -105,6 +105,7 @@ import com.google.android.material.snackbar.Snackbar;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -592,6 +593,26 @@ public class PlayerActivity extends Activity {
             settingsWindow.setOnDismissListener((PopupWindow.OnDismissListener) listenerField.get(controlView));
             windowField.set(controlView, settingsWindow);
         } catch (NoSuchFieldException | IllegalAccessException e) {
+            e.printStackTrace();
+        }
+
+        try {
+            final Field adapterField = PlayerControlView.class.getDeclaredField("playbackSpeedAdapter");
+            adapterField.setAccessible(true);
+            final Object adapter = adapterField.get(controlView);
+            final Field speedsField = adapter.getClass().getDeclaredField("playbackSpeeds");
+            final Field textsField = adapter.getClass().getDeclaredField("playbackSpeedTexts");
+            speedsField.setAccessible(true);
+            textsField.setAccessible(true);
+            if (Arrays.equals((float[]) speedsField.get(adapter), new float[] {0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f})) {
+                final String[] t = (String[]) textsField.get(adapter);
+                // Localized 1.25× with its digit 2 changed to 7, in the digits of any script
+                final String text = t[4].chars().map(c -> Character.digit(c, 10) == 2 ? c + 5 : c)
+                        .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
+                speedsField.set(adapter, new float[] {0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f});
+                textsField.set(adapter, new String[] {t[0], t[1], t[2], t[3], t[4], t[5], text, t[6]});
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
             e.printStackTrace();
         }
 
