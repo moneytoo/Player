@@ -22,6 +22,7 @@ import android.content.UriPermission;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.Icon;
 import android.hardware.display.DisplayManager;
@@ -34,7 +35,12 @@ import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
+import android.text.Layout;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.TextUtils;
+import android.text.style.LineBackgroundSpan;
 import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.util.Rational;
@@ -76,6 +82,9 @@ import androidx.media3.common.TrackGroup;
 import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.common.Tracks;
+import androidx.media3.common.text.Cue;
+import androidx.media3.common.text.CueGroup;
+import androidx.media3.common.text.LanguageFeatureSpan;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlaybackException;
@@ -173,6 +182,8 @@ public class PlayerActivity extends Activity {
     private boolean restorePlayStateAllowed;
     private boolean play;
     private float subtitlesScale;
+    private final Paint subtitleBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int subtitleEdgeType;
     private boolean isScrubbing;
     private boolean scrubbingNoticeable;
     private long scrubbingStart;
@@ -1486,6 +1497,21 @@ public class PlayerActivity extends Activity {
 
     private class PlayerListener implements Player.Listener {
         @Override
+        public void onCues(CueGroup cueGroup) {
+            final List<Cue> cues = new ArrayList<>();
+            for (final Cue cue : cueGroup.cues) {
+                if (cue.text == null) {
+                    cues.add(cue);
+                } else {
+                    final SpannableString text = new SpannableString(cue.text);
+                    text.setSpan(subtitleBackgroundSpan(cue.verticalType == Cue.TYPE_UNSET ? cue.textAlignment : null), 0, text.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+                    cues.add(cue.buildUpon().setText(text).build());
+                }
+            }
+            playerView.getSubtitleView().setCues(cues);
+        }
+
+        @Override
         public void onAudioSessionIdChanged(int audioSessionId) {
             try {
                 if (loudnessEnhancer != null) {
@@ -2015,11 +2041,13 @@ public class PlayerActivity extends Activity {
         if (subtitleView != null) {
             final CaptioningManager.CaptionStyle userStyle = captioningManager.getUserStyle();
             final CaptionStyleCompat userStyleCompat = CaptionStyleCompat.createFromCaptionStyle(userStyle);
+            subtitleBackgroundPaint.setColor(userStyle.hasBackgroundColor() ? userStyleCompat.backgroundColor : Color.TRANSPARENT);
+            subtitleEdgeType = userStyle.hasEdgeType() ? userStyleCompat.edgeType : CaptionStyleCompat.EDGE_TYPE_OUTLINE;
             final CaptionStyleCompat captionStyle = new CaptionStyleCompat(
                     userStyle.hasForegroundColor() ? userStyleCompat.foregroundColor : Color.WHITE,
-                    userStyle.hasBackgroundColor() ? userStyleCompat.backgroundColor : Color.TRANSPARENT,
+                    Color.TRANSPARENT,
                     userStyle.hasWindowColor() ? userStyleCompat.windowColor : Color.TRANSPARENT,
-                    userStyle.hasEdgeType() ? userStyleCompat.edgeType : CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                    subtitleEdgeType,
                     userStyle.hasEdgeColor() ? userStyleCompat.edgeColor : Color.BLACK,
                     Typeface.create(userStyleCompat.typeface != null ? userStyleCompat.typeface : Typeface.DEFAULT,
                             mPrefs.subtitleStyleBold ? Typeface.BOLD : Typeface.NORMAL));
@@ -2028,6 +2056,23 @@ public class PlayerActivity extends Activity {
             subtitleView.setBottomPaddingFraction(SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION * 2f / 3f);
         }
         setSubtitleTextSize();
+    }
+
+    private LineBackgroundSpan subtitleBackgroundSpan(final Layout.Alignment alignment) {
+        return (LineBackgroundSpan & LanguageFeatureSpan) (canvas, paint, left, right, top, baseline, bottom, text, start, end, lnum) -> {
+            while (end > start && Character.isWhitespace(text.charAt(end - 1))) {
+                end--;
+            }
+            if (end == start || subtitleBackgroundPaint.getAlpha() == 0 || (subtitleEdgeType == CaptionStyleCompat.EDGE_TYPE_OUTLINE ? paint.getStyle() != Paint.Style.FILL_AND_STROKE
+                    : subtitleEdgeType != CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW && Build.VERSION.SDK_INT >= 29 && paint.getShadowLayerDx() > 0)) {
+                return;
+            }
+            final float width = Layout.getDesiredWidth(text, start, end, (TextPaint) paint);
+            final float lineLeft = alignment == Layout.Alignment.ALIGN_NORMAL ? left
+                    : alignment == Layout.Alignment.ALIGN_OPPOSITE ? right - width : (left + right - width) / 2;
+            final float padding = (bottom - top) / 6f;
+            canvas.drawRoundRect(lineLeft - padding, top, lineLeft + width + padding, bottom, padding / 3, padding / 3, subtitleBackgroundPaint);
+        };
     }
 
     void searchSubtitles() {
