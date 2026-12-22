@@ -1327,7 +1327,7 @@ public class PlayerActivity extends Activity {
         }
 
         youTubeOverlay.player(player);
-        playerView.setPlayer(player);
+        playerView.setPlayer(new ForcedTracksPlayer(player));
 
         if (mediaSession != null) {
             mediaSession.release();

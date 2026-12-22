@@ -95,18 +95,12 @@ dependencies {
     implementation "androidx.media3:media3-common:$media3_version"
     implementation "androidx.media3:media3-container:$media3_version"
     implementation "androidx.media3:media3-extractor:$media3_version"
-    implementation("androidx.media3:media3-exoplayer-dash:$media3_version") {
-        exclude group: "androidx.media3", module: "media3-exoplayer"
-    }
-    implementation("androidx.media3:media3-exoplayer-hls:$media3_version") {
-        exclude group: "androidx.media3", module: "media3-exoplayer"
-    }
-    implementation("androidx.media3:media3-exoplayer-smoothstreaming:$media3_version") {
-        exclude group: "androidx.media3", module: "media3-exoplayer"
-    }
-    implementation("androidx.media3:media3-exoplayer-rtsp:$media3_version") {
-        exclude group: "androidx.media3", module: "media3-exoplayer"
-    }
+    implementation "androidx.media3:media3-ui:$media3_version"
+    implementation "androidx.media3:media3-exoplayer:$media3_version"
+    implementation "androidx.media3:media3-exoplayer-dash:$media3_version"
+    implementation "androidx.media3:media3-exoplayer-hls:$media3_version"
+    implementation "androidx.media3:media3-exoplayer-smoothstreaming:$media3_version"
+    implementation "androidx.media3:media3-exoplayer-rtsp:$media3_version"
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.getkeepsafe.taptargetview:taptargetview:1.13.3'
     implementation 'com.google.android.material:material:1.14.0'
