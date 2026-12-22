@@ -1,0 +1,8 @@
+FROM docker.io/library/almalinux:10
+
+RUN dnf install -y --enablerepo=crb diffutils gcc-c++ git make meson nasm ninja-build unzip && dnf clean all
+
+RUN curl -fLo /usr/local/bin/bazelisk https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 && chmod +x /usr/local/bin/bazelisk
+
+RUN curl -fLo /tmp/ndk.zip https://dl.google.com/android/repository/android-ndk-r29-linux.zip && unzip -q /tmp/ndk.zip -d /opt && rm /tmp/ndk.zip
+ENV ANDROID_NDK_HOME=/opt/android-ndk-r29

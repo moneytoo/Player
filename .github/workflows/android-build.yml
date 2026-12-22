@@ -11,12 +11,23 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
+
+      - uses: bazel-contrib/setup-bazel@0.19.0
+        with:
+          module-root: libraries/decoder_iamf/iamf_tools
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build meson nasm
 
       - run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > ${GITHUB_WORKSPACE}/keystore.jks
 

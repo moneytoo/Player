@@ -1,0 +1,116 @@
+plugins {
+    id 'com.android.library'
+}
+
+def catalogs = extensions.getByType(VersionCatalogsExtension)
+def libs = catalogs.named('libs')
+def media3Libs = catalogs.named('media3Libs')
+def media3_version = media3Libs.findVersion('releaseVersion').get()
+def media3_module = rootProject.file("media/libraries/$name")
+
+android {
+    namespace "androidx.media3.${name.replace('_', '.')}"
+    compileSdk media3Libs.findVersion('compileSdkVersion').get().requiredVersion.toInteger()
+    ndkVersion libs.findVersion('ndk').get().requiredVersion
+
+    defaultConfig {
+        minSdk media3Libs.findVersion('minSdkVersion').get().requiredVersion.toInteger()
+        consumerProguardFiles "$media3_module/proguard-rules.txt"
+        externalNativeBuild {
+            cmake {
+                arguments '-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--build-id=none'
+            }
+        }
+    }
+
+    sourceSets.main.setRoot("$media3_module/src/main")
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        disable 'UnsafeOptInUsageError'
+    }
+}
+
+dependencies {
+    implementation "androidx.media3:media3-decoder:$media3_version"
+    implementation "androidx.media3:media3-exoplayer:$media3_version"
+    implementation media3Libs.findLibrary('androidx-annotation').get()
+    compileOnly media3Libs.findLibrary('checkerframework-qual').get()
+    compileOnly media3Libs.findLibrary('errorprone-annotations').get()
+}
+
+ext.nativeLibrary = { Map options ->
+    if (options.sources.any { !file("$it/.git").exists() }) {
+        return
+    }
+
+    def windows = System.getProperty('os.name').startsWith('Windows')
+    def jni = new File(media3_module, 'src/main/jni')
+
+    options.sources.each { source ->
+        def target = jni.toPath().relativize(file(source).toPath())
+        providers.exec {
+            workingDir jni
+            commandLine(windows
+                    ? ['cmd', '/c', "if not exist $source (rmdir $source 2>nul & mklink /J $source $target >nul)"]
+                    : ['ln', '-sfn', target, source])
+        }.result.get()
+    }
+
+    android.externalNativeBuild.cmake {
+        path "$jni/CMakeLists.txt"
+        version '3.21.0+'
+    }
+
+    if (!options.script) {
+        return
+    }
+
+    def source = options.sources.last()
+    def path = { rootDir.toPath().relativize(it.toPath()).toString().replace('\\', '/') }
+    def target = { it.startsWith("$source/") ? file(it) : new File(jni, it) }
+    def script = new File(jni, options.script)
+    def work = "/tmp/player-decoders/$source"
+    def ndk = windows ? '$ANDROID_NDK_HOME' : android.ndkDirectory
+    def command = [
+            "grep $android.ndkVersion $ndk/source.properties",
+            "rm -rf $work",
+            "mkdir -p $work/jni/$source",
+            "git -c safe.directory=* -C ${path(file(source))} archive -o $work/source.tar HEAD",
+            "tar -xf $work/source.tar -C $work/jni/$source",
+            "tr -d '\\r' < ${path(script)} > $work/build.sh",
+            "bash $work/build.sh $work $ndk ${options.args ?: ''}",
+            *[options.output, options.header].findAll().collect {
+                "rm -rf ${path(target(it))}; cp -r $work/jni/$it ${path(target(it))}"
+            },
+            "rm -rf $work"
+    ].join('; ')
+    def container = ['podman', 'run', '--rm', '--replace', '--name', "player-$source", '-v', "$rootDir:/src", '-w', '/src', 'localhost/player-decoders']
+
+    def buildNative = tasks.register('buildNative', Exec) {
+        workingDir rootDir
+        commandLine((windows ? container : []) + ['bash', '-exc', command])
+        if (windows) {
+            inputs.files(rootProject.tasks.named('buildContainer'))
+        }
+        inputs.property('command', command)
+        inputs.property('source', providers.exec {
+            workingDir projectDir
+            commandLine 'git', '-C', source, 'rev-parse', 'HEAD'
+        }.standardOutput.asText)
+        inputs.file(script)
+        outputs.dir(target(options.output))
+        if (options.header) {
+            outputs.file(target(options.header))
+        }
+    }
+    tasks.configureEach {
+        if (name.startsWith('buildCMake')) {
+            dependsOn buildNative
+        }
+    }
+}

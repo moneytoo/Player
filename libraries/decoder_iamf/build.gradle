@@ -1,0 +1,5 @@
+plugins {
+    id 'media3-decoder'
+}
+
+nativeLibrary sources: ['iamf_tools'], script: 'build_iamf_tools.sh', output: 'nativelib'

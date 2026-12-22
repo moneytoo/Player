@@ -1,0 +1,6 @@
+plugins {
+    id 'media3-decoder'
+}
+
+nativeLibrary sources: ['cpu_features', 'dav1d'], script: 'build_dav1d.sh', output: 'nativelib',
+        args: 'linux-x86_64'

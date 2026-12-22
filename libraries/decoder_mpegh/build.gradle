@@ -1,0 +1,5 @@
+plugins {
+    id 'media3-decoder'
+}
+
+nativeLibrary sources: ['libmpegh']

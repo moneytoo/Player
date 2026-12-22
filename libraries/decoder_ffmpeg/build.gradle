@@ -1,0 +1,7 @@
+plugins {
+    id 'media3-decoder'
+}
+
+nativeLibrary sources: ['ffmpeg'], script: 'build_ffmpeg.sh', output: 'ffmpeg/android-libs',
+        header: 'ffmpeg/libavutil/avconfig.h',
+        args: 'linux-x86_64 24 vorbis opus flac alac pcm_mulaw pcm_alaw mp3 amrnb amrwb aac ac3 eac3 dca mlp truehd'

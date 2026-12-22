@@ -1,5 +1,18 @@
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+if (!file('media/gradle').exists()) {
+    throw new GradleException('Missing submodules, run: git submodule update --init')
+}
+
+dependencyResolutionManagement {
+    versionCatalogs {
+        media3Libs {
+            from(files('media/gradle/libs.versions.toml'))
+        }
+    }
+}
 include ':app', ':doubletapplayerview', 'android-file-chooser'
+include ':libraries:decoder_av1', ':libraries:decoder_ffmpeg', ':libraries:decoder_iamf', ':libraries:decoder_mpegh'
 rootProject.name = "Player"

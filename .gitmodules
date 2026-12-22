@@ -1,0 +1,25 @@
+[submodule "cpu_features"]
+	path = libraries/decoder_av1/cpu_features
+	url = https://github.com/google/cpu_features.git
+	shallow = true
+[submodule "dav1d"]
+	path = libraries/decoder_av1/dav1d
+	url = https://github.com/videolan/dav1d.git
+	shallow = true
+[submodule "ffmpeg"]
+	path = libraries/decoder_ffmpeg/ffmpeg
+	url = https://github.com/FFmpeg/FFmpeg.git
+	shallow = true
+	ignore = untracked
+[submodule "iamf_tools"]
+	path = libraries/decoder_iamf/iamf_tools
+	url = https://github.com/AOMediaCodec/iamf-tools.git
+	shallow = true
+[submodule "libmpegh"]
+	path = libraries/decoder_mpegh/libmpegh
+	url = https://github.com/Fraunhofer-IIS/mpeghdec.git
+	shallow = true
+[submodule "media"]
+	path = media
+	url = https://github.com/androidx/media.git
+	shallow = true

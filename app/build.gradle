@@ -5,14 +5,14 @@ plugins {
 android {
     namespace 'com.brouken.player'
     compileSdk = 37
-    ndkVersion '29.0.14206865'
+    ndkVersion libs.versions.ndk.get()
 
     defaultConfig {
         def abiFilter = project.findProperty("abiFilter")
         applicationId "com.brouken.player"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 222
+        versionCode 223
         versionName "0.${versionCode}"
         if (abiFilter) {
             def abiCodeMap = ["x86": 1, "x86_64": 2, "armeabi-v7a": 3, "arm64-v8a": 4]
@@ -87,7 +87,7 @@ android {
 
 dependencies {
     implementation 'androidx.documentfile:documentfile:1.1.0'
-    def media3_version = '1.12.0-rc02'
+    def media3_version = media3Libs.versions.releaseVersion.get()
     def androidxCoreVersion = '1.9.0'
     implementation "androidx.media3:media3-session:$media3_version"
     implementation "androidx.media3:media3-datasource:$media3_version"
@@ -112,5 +112,8 @@ dependencies {
     implementation 'com.sigpwned:chardet4j:78.1.0'
     implementation project(path: ':doubletapplayerview')
     implementation project(path: ':android-file-chooser')
-    implementation fileTree(dir: "libs", include: ["lib-*.aar"])
+    implementation project(path: ':libraries:decoder_av1')
+    implementation project(path: ':libraries:decoder_ffmpeg')
+    implementation project(path: ':libraries:decoder_iamf')
+    implementation project(path: ':libraries:decoder_mpegh')
 }
