@@ -44,7 +44,7 @@ class ForcedTracksPlayer extends ForwardingPlayer {
 
     private static Tracks.Group withoutForcedFlag(final Tracks.Group group) {
         final Format[] formats = new Format[group.length];
-        final int[] support = new int[group.length];
+        final @C.FormatSupport int[] support = new int[group.length];
         final boolean[] selected = new boolean[group.length];
         for (int i = 0; i < group.length; i++) {
             final Format format = group.getTrackFormat(i);
