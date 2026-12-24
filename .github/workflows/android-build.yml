@@ -2,8 +2,8 @@ name: Android Build APK
 
 on:
   push:
-    tags:
-      - 'v0.*'
+    branches:
+      - test-build
 
 jobs:
   build:
@@ -36,14 +36,6 @@ jobs:
           -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}
           -Pandroid.injected.signing.key.alias=key
           -Pandroid.injected.signing.key.password=${{ secrets.KEYSTORE_PASSWORD }}
-
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            app/build/outputs/apk/latestUniversal/release/*.apk
-            app/build/outputs/apk/legacyUniversal/release/*.apk
-          prerelease: true
-          draft: true
 
       - uses: actions/upload-artifact@v4
         with:
