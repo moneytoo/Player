@@ -14,7 +14,7 @@ task clean(type: Delete) {
 }
 
 tasks.register('buildContainer', Exec) {
-    commandLine 'podman', 'build', '--iidfile', 'build/container.iid', '-t', 'player-decoders', 'container'
+    commandLine 'wslc', 'build', '--iidfile', 'build/container.iid', '-t', 'player-decoders', 'container'
     inputs.file 'container/Containerfile'
     outputs.file 'build/container.iid'
 }

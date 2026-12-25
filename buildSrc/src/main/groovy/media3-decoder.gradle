@@ -89,7 +89,7 @@ ext.nativeLibrary = { Map options ->
             },
             "rm -rf $work"
     ].join('; ')
-    def container = ['podman', 'run', '--rm', '--replace', '--name', "player-$source", '-v', "$rootDir:/src", '-w', '/src', 'localhost/player-decoders']
+    def container = ['wslc', 'run', '--rm', '-v', "$rootDir:/src", '-w', '/src', 'player-decoders']
 
     def buildNative = tasks.register('buildNative', Exec) {
         workingDir rootDir
